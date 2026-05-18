@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlgoIndex — Algorithmic Trading Firm Directory</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+
+/* ─── TOKENS ─────────────────────────────────── */
+:root {
+  --blue:        #2323CC;
+  --blue-dark:   #1919AA;
+  --blue-light:  #EEF0FF;
+  --white:       #FFFFFF;
+  --gray-50:     #F7F8FA;
+  --gray-100:    #ECEEF2;
+  --gray-200:    #DDE1E8;
+  --gray-300:    #C8CDD7;
+  --gray-400:    #9AA0AC;
+  --gray-500:    #6B7280;
+  --gray-900:    #111214;
+  --green:       #15803D;
+  --red:         #B91C1C;
+  --gold:        #D97706;
+  --gold-star:   #F0A500;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--white);
+  color: var(--gray-900);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── UTILITY ────────────────────────────────── */
+.mono { font-family: 'Inter', sans-serif; }
+.pos  { color: var(--green); }
+.neg  { color: var(--red); }
+
+/* ─── TOP BAR — light ────────────────────────── */
+.top-bar {
+  background: var(--gray-100);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 7px 0;
+}
+.top-bar-inner {
+  max-width: 1160px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+}
+.top-bar-left {
+  font-family: 'Inter', sans-serif; font-size: 10px;
+  color: var(--gray-400); letter-spacing: 0.4px;
+}
+.top-bar-right { display: flex; gap: 16px; }
+.top-bar-link {
+  font-family: 'Inter', sans-serif; font-size: 10px;
+  color: var(--gray-400); text-decoration: none;
+  transition: color .15s;
+}
+.top-bar-link:hover { color: var(--gray-900); }
+
+/* ─── NAV — light ────────────────────────────── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+}
+.nav-inner {
+  max-width: 1160px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; gap: 16px;
+  height: 56px;
+}
+.nav-logo {
+  font-size: 18px; font-weight: 900; color: var(--gray-900);
+  text-decoration: none; letter-spacing: -0.5px;
+  display: flex; align-items: center; gap: 7px;
+  flex-shrink: 0;
+}
+.nav-logo-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--blue); flex-shrink: 0;
+}
+.nav-links {
+  display: flex; gap: 2px; list-style: none;
+  flex: 1;
+}
+.nav-links a {
+  text-decoration: none; color: var(--gray-500);
+  font-size: 13px; font-weight: 500;
+  padding: 5px 10px; border-radius: 5px;
+  transition: all .12s; white-space: nowrap;
+}
+.nav-links a:hover { color: var(--gray-900); background: var(--gray-100); }
+.nav-links a.active { color: var(--blue); font-weight: 700; }
+.nav-search {
+  display: flex; align-items: center;
+  border: 1px solid var(--gray-200); border-radius: 6px;
+  background: var(--gray-50); height: 34px; overflow: hidden;
+  flex-shrink: 0;
+}
+.nav-search input {
+  border: none; background: transparent; padding: 0 10px;
+  font-size: 12px; color: var(--gray-900);
+  font-family: 'Inter', sans-serif; outline: none; width: 160px;
+}
+.nav-search input::placeholder { color: var(--gray-400); }
+.nav-search-btn {
+  background: none; border: none; padding: 0 10px;
+  color: var(--gray-400); cursor: pointer; font-size: 15px;
+  height: 100%; display: flex; align-items: center;
+}
+.nav-contact-btn {
+  flex-shrink: 0;
+  background: var(--blue); color: var(--white);
+  font-size: 12px; font-weight: 700;
+  padding: 7px 16px; border-radius: 5px;
+  text-decoration: none; white-space: nowrap;
+  transition: background .12s;
+}
+.nav-contact-btn:hover { background: var(--blue-dark); }
+
+/* hamburger */
+.nav-hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; padding: 4px; background: none; border: none;
+  flex-shrink: 0;
+}
+.nav-hamburger span {
+  display: block; width: 20px; height: 2px;
+  background: var(--gray-900); border-radius: 2px; transition: all .2s;
+}
+.nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-hamburger.open span:nth-child(2) { opacity: 0; }
+.nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none; position: fixed; top: 56px; left: 0; right: 0;
+  background: var(--white); border-bottom: 1px solid var(--gray-200);
+  z-index: 99; padding: 8px 24px 16px;
+  flex-direction: column;
+  box-shadow: 0 8px 24px rgba(0,0,0,.07);
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  text-decoration: none; color: var(--gray-900);
+  font-size: 14px; font-weight: 500;
+  padding: 12px 0; border-bottom: 1px solid var(--gray-100);
+}
+.mobile-menu a:last-child { border-bottom: none; }
+
+/* ─── HERO — 2-column, white bg ──────────────── */
+.hero {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 24px;
+}
+.hero-inner {
+  max-width: 1160px; margin: 0 auto;
+  display: flex; gap: 0;
+  align-items: stretch;
+  min-height: 560px;
+}
+.hero-left {
+  flex: 1; min-width: 0;
+  padding: 28px 48px 24px 0;
+  display: flex; flex-direction: column; justify-content: flex-start;
+}
+.hero-trust {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-bottom: 16px; font-size: 13px; font-weight: 600;
+  color: var(--gray-500);
+}
+.hero-stars { color: var(--gold-star); font-size: 16px; letter-spacing: 2px; }
+.hero h1 {
+  font-size: clamp(26px, 4vw, 44px);
+  font-weight: 900; line-height: 1.08;
+  letter-spacing: -1.5px; color: var(--gray-900);
+  margin-bottom: 14px;
+}
+.hero h1 .muted-word { color: var(--gray-400); font-weight: 800; }
+.hero-sub {
+  font-size: 14px; color: var(--gray-500); line-height: 1.65;
+  margin-bottom: 24px; max-width: 440px;
+}
+.hero-badges {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.hero-badge {
+  border: 1px solid var(--gray-200); border-radius: 20px;
+  padding: 5px 12px; font-size: 11px; font-weight: 600;
+  color: var(--gray-500); background: var(--gray-50);
+  display: flex; align-items: center; gap: 5px;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+
+/* Right column — TradingView widget */
+.hero-right {
+  width: 440px; flex-shrink: 0;
+  border-left: 1px solid var(--gray-200);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  min-height: 560px;
+}
+.hero-widget-label {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--gray-200);
+  background: var(--gray-50);
+  font-family: 'Inter', sans-serif; font-size: 9px;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--gray-400);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.hero-widget-live {
+  display: flex; align-items: center; gap: 5px;
+  color: var(--green); text-transform: uppercase; letter-spacing: 1px;
+}
+.live-pulse {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green); animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.hero-widget-body { flex: 1; min-height: 520px; height: 520px; }
+
+/* ─── FILTER TOOLBAR ─────────────────────────── */
+.toolbar {
+  background: var(--white); border-bottom: 1px solid var(--gray-200);
+  position: sticky; top: 56px; z-index: 90;
+}
+.toolbar-inner {
+  max-width: 1160px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; height: 46px;
+  overflow-x: auto; scrollbar-width: none;
+}
+.toolbar-inner::-webkit-scrollbar { display: none; }
+.toolbar-tabs { display: flex; flex-shrink: 0; }
+.toolbar-tab {
+  padding: 0 14px; height: 46px;
+  display: flex; align-items: center;
+  font-size: 12px; font-weight: 600; color: var(--gray-400);
+  cursor: pointer; border-bottom: 2px solid transparent;
+  white-space: nowrap; background: none;
+  border-top: none; border-left: none; border-right: none;
+  font-family: 'Inter', sans-serif; transition: all .12s;
+}
+.toolbar-tab:hover { color: var(--gray-900); }
+.toolbar-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.toolbar-sep { width: 1px; height: 18px; background: var(--gray-200); margin: 0 6px; flex-shrink: 0; }
+.toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.toolbar-count { font-family: 'Inter', sans-serif; font-size: 10px; color: var(--gray-400); white-space: nowrap; }
+.toolbar-select {
+  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--gray-200); border-radius: 4px;
+  padding: 5px 8px; color: var(--gray-900); background: var(--gray-50);
+  cursor: pointer; outline: none;
+}
+
+/* ─── LAYOUT ─────────────────────────────────── */
+.page-body {
+  max-width: 1160px; margin: 0 auto;
+  padding: 28px 24px;
+  display: flex; gap: 28px; align-items: flex-start;
+}
+.main-col { flex: 1; min-width: 0; }
+.side-col { width: 252px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+
+/* ─── TABLE EYEBROW ──────────────────────────── */
+.table-eyebrow {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+  font-family: 'Inter', sans-serif; font-size: 10px;
+  text-transform: uppercase; letter-spacing: 1.2px; color: var(--gray-400);
+}
+
+/* ─── RANKINGS TABLE — flexbox rows ─────────── */
+/*
+  Desktop columns: rank | firm | return | dd | sharpe | score | status
+  Tablet  columns: rank | firm | return | score | status  (hide dd + sharpe)
+  Mobile  columns: rank | firm | score                    (hide all metrics)
+
+  Using flex + named spans avoids grid column counting bugs on mobile.
+*/
+.rank-table { border-radius: 8px; overflow: hidden; }
+
+/* Blue header pill — reference style */
+.rank-header {
+  display: flex;
+  background: var(--blue);
+  padding: 12px 16px;
+  border-radius: 8px 8px 0 0;
+  gap: 0;
+}
+.rank-header .col-rank  { width: 40px; flex-shrink: 0; }
+.rank-header .col-firm  { flex: 1; min-width: 0; }
+.rank-header .col-ret   { width: 96px; flex-shrink: 0; text-align: right; }
+.rank-header .col-dd    { width: 96px; flex-shrink: 0; text-align: right; }
+.rank-header .col-sh    { width: 74px; flex-shrink: 0; text-align: right; }
+.rank-header .col-score { width: 88px; flex-shrink: 0; text-align: right; }
+.rank-header .col-st    { width: 72px; flex-shrink: 0; text-align: right; }
+
+.rh {
+  font-size: 10px; font-weight: 800; color: var(--white);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.rh.dim { color: rgba(255,255,255,.5); }
+
+/* Firm rows */
+.firm-row {
+  display: flex; gap: 0;
+  padding: 13px 16px;
+  border-left: 1px solid var(--gray-200);
+  border-right: 1px solid var(--gray-200);
+  border-bottom: 1px solid var(--gray-200);
+  background: var(--white);
+  text-decoration: none; color: inherit;
+  transition: background .1s; cursor: pointer;
+  align-items: center;
+}
+.firm-row:last-of-type { border-radius: 0 0 8px 8px; }
+.firm-row:hover { background: var(--gray-50); }
+
+.firm-row .col-rank  { width: 40px; flex-shrink: 0; }
+.firm-row .col-firm  { flex: 1; min-width: 0; }
+.firm-row .col-ret   { width: 96px; flex-shrink: 0; text-align: right; }
+.firm-row .col-dd    { width: 96px; flex-shrink: 0; text-align: right; }
+.firm-row .col-sh    { width: 74px; flex-shrink: 0; text-align: right; }
+.firm-row .col-score { width: 88px; flex-shrink: 0; text-align: right; }
+.firm-row .col-st    { width: 72px; flex-shrink: 0; text-align: right; }
+
+.rank-num {
+  font-family: 'Inter', sans-serif; font-size: 13px;
+  color: var(--gray-300); font-weight: 600; text-align: center;
+  display: block;
+}
+.rank-num.r1 { color: var(--gold-star); font-size: 16px; font-weight: 900; }
+.rank-num.r2 { color: var(--gray-400); font-size: 14px; font-weight: 800; }
+.rank-num.r3 { color: #B08060; font-size: 14px; font-weight: 800; }
+
+.firm-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.firm-avatar {
+  width: 30px; height: 30px; border-radius: 6px;
+  background: var(--gray-100); border: 1px solid var(--gray-200);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Inter', sans-serif; font-size: 9px; color: var(--gray-500);
+  flex-shrink: 0; font-weight: 700;
+}
+.firm-name-wrap { min-width: 0; }
+.firm-name {
+  font-size: 13px; font-weight: 700; color: var(--gray-900);
+  display: flex; align-items: center; gap: 6px;
+  flex-wrap: wrap; line-height: 1.3;
+}
+.firm-meta { font-size: 11px; color: var(--gray-400); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* badges */
+.badge {
+  font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px;
+  text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; flex-shrink: 0;
+}
+.badge-v { background: #EEF0FF; color: var(--blue); border: 1px solid #C7CBFF; }
+.badge-n { background: #FFFBEB; color: var(--gold); border: 1px solid #FDE68A; }
+.badge-w { background: #FEF2F2; color: var(--red); border: 1px solid #FECACA; }
+
+/* metric cells */
+.metric-val {
+  display: block; font-family: 'Inter', sans-serif;
+  font-size: 12px; font-weight: 700; color: var(--gray-900);
+}
+.metric-sub {
+  display: block; font-size: 10px; color: var(--gray-400); margin-top: 1px;
+}
+
+/* score cell */
+.score-num {
+  display: block; font-family: 'Inter', sans-serif;
+  font-size: 14px; font-weight: 900; color: var(--gray-900);
+}
+.score-num.top { color: var(--blue); }
+.score-bar { height: 3px; background: var(--gray-200); border-radius: 2px; margin-top: 5px; }
+.score-fill { height: 100%; border-radius: 2px; background: var(--blue); }
+.score-fill.dim { background: var(--gray-300); }
+
+/* status cell */
+.status-wrap { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.sd-on  { background: var(--green); }
+.sd-rev { background: var(--gold); }
+.status-txt { font-size: 11px; color: var(--gray-400); font-weight: 500; }
+
+/* show more */
+.show-more {
+  padding: 13px 16px;
+  border: 1px solid var(--gray-200); border-top: none;
+  border-radius: 0 0 8px 8px;
+  text-align: center; font-size: 12px; font-weight: 700;
+  color: var(--gray-400); cursor: pointer;
+  background: var(--gray-50); text-transform: uppercase; letter-spacing: .08em;
+  transition: all .12s;
+}
+.show-more:hover { color: var(--gray-900); background: var(--gray-100); }
+
+/* ─── COMPARISON TABLE — reference layout ────── */
+.compare-wrap { margin-top: 24px; }
+.compare-eyebrow {
+  font-family: 'Inter', sans-serif; font-size: 10px;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--gray-400); margin-bottom: 10px;
+}
+.compare-table { border-radius: 8px; overflow: hidden; border: 1px solid var(--gray-200); }
+
+/* blue header row */
+.compare-header {
+  display: flex; background: var(--blue); padding: 14px 20px;
+}
+.ch-label { flex: 1; font-size: 10px; font-weight: 800; color: rgba(255,255,255,.45); text-transform: uppercase; letter-spacing: 1px; }
+.ch-col1  { width: 130px; flex-shrink: 0; font-size: 13px; font-weight: 900; color: var(--white); text-align: center; text-transform: uppercase; letter-spacing: .5px; }
+.ch-col2  { width: 160px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.45); text-align: center; text-transform: uppercase; letter-spacing: .5px; }
+
+/* gray section label row */
+.compare-section {
+  display: flex; background: var(--gray-100);
+  padding: 9px 20px;
+  border-bottom: 1px solid var(--gray-200);
+  font-size: 10px; font-weight: 800;
+  color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px;
+  align-items: center; gap: 6px;
+}
+
+/* data rows */
+.compare-row {
+  display: flex; align-items: center;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--gray-200);
+  background: var(--white); transition: background .1s;
+}
+.compare-row:last-child { border-bottom: none; }
+.compare-row:hover { background: var(--gray-50); }
+.cr-label { flex: 1; font-size: 14px; color: var(--gray-900); font-weight: 400; }
+.cr-col1  { width: 130px; flex-shrink: 0; font-size: 14px; font-weight: 900; color: var(--gray-900); text-align: center; }
+.cr-col2  { width: 160px; flex-shrink: 0; font-size: 14px; font-weight: 500; color: var(--gray-400); text-align: center; }
+
+/* check / x circles — exact match to reference */
+.ck-yes {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--blue); color: var(--white); font-size: 13px; font-weight: 900;
+}
+.ck-no {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--gray-300); color: var(--white); font-size: 13px; font-weight: 900;
+}
+
+/* ─── STAT STRIP — blue bar at bottom ────────── */
+.stat-strip {
+  background: var(--blue); border-radius: 8px;
+  padding: 28px 24px; margin-top: 24px;
+}
+.stat-strip-inner { display: flex; }
+.ss-item {
+  flex: 1; text-align: center;
+  padding: 0 12px;
+  border-right: 1px solid rgba(255,255,255,.2);
+}
+.ss-item:last-child { border-right: none; }
+.ss-num {
+  font-size: 38px; font-weight: 900; color: var(--white);
+  line-height: 1; letter-spacing: -1.5px; margin-bottom: 6px;
+}
+.ss-label {
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 2px; color: rgba(255,255,255,.65);
+}
+
+/* ─── SIDEBAR CARDS ──────────────────────────── */
+.sb-card {
+  border: 1px solid var(--gray-200); border-radius: 8px;
+  overflow: hidden; background: var(--white);
+}
+.sb-header {
+  padding: 11px 14px; border-bottom: 1px solid var(--gray-200);
+  background: var(--gray-50);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sb-title {
+  font-size: 9px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1.5px; color: var(--gray-500);
+}
+.sb-link { font-size: 11px; color: var(--blue); text-decoration: none; font-weight: 700; }
+.sb-link:hover { text-decoration: underline; }
+.sb-body { padding: 12px 14px; }
+
+.mfm { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--gray-100); align-items: flex-start; }
+.mfm:last-child { border-bottom: none; }
+.mfm-pct { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; color: var(--blue); width: 32px; flex-shrink: 0; }
+.mfm-name { font-size: 12px; font-weight: 700; color: var(--gray-900); margin-bottom: 2px; }
+.mfm-desc { font-size: 11px; color: var(--gray-400); line-height: 1.45; }
+
+.upd-item { display: flex; gap: 9px; padding: 9px 0; border-bottom: 1px solid var(--gray-100); align-items: flex-start; }
+.upd-item:last-child { border-bottom: none; }
+.upd-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.upd-add { background: var(--green); }
+.upd-up  { background: var(--blue); }
+.upd-rm  { background: var(--red); }
+.upd-warn { background: var(--gold); }
+.upd-text { font-size: 12px; color: var(--gray-500); line-height: 1.5; }
+.upd-time { font-size: 10px; color: var(--gray-400); margin-top: 2px; font-family: 'Inter', sans-serif; }
+
+.about-p { font-size: 12px; color: var(--gray-500); line-height: 1.65; }
+.about-p + .about-p { margin-top: 8px; }
+.about-links { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+.about-link { font-size: 12px; color: var(--blue); text-decoration: none; font-weight: 600; }
+.about-link:hover { text-decoration: underline; }
+
+/* ─── SECTION LABEL ──────────────────────────── */
+.sec-divider { border-top: 1px solid var(--gray-200); }
+.sec-divider-inner {
+  max-width: 1160px; margin: 0 auto; padding: 9px 24px;
+  display: flex; align-items: center; gap: 12px;
+}
+.sec-divider-label {
+  font-family: 'Inter', sans-serif; font-size: 9px;
+  text-transform: uppercase; letter-spacing: 2px; color: var(--gray-400); white-space: nowrap;
+}
+.sec-divider-line { flex: 1; height: 1px; background: var(--gray-200); }
+
+/* ─── METHODOLOGY SECTION ────────────────────── */
+.method-section { padding: 52px 24px; background: var(--white); }
+.method-inner { max-width: 1160px; margin: 0 auto; }
+.method-head { display: flex; gap: 48px; align-items: flex-start; margin-bottom: 32px; }
+.method-left { flex: 1; }
+.method-right { width: 340px; flex-shrink: 0; }
+
+.eyebrow { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: var(--blue); margin-bottom: 10px; }
+.sec-title { font-size: 26px; font-weight: 900; color: var(--gray-900); margin-bottom: 12px; letter-spacing: -.8px; line-height: 1.1; }
+.sec-body { font-size: 13px; color: var(--gray-500); line-height: 1.7; }
+.sec-body + .sec-body { margin-top: 10px; }
+
+.independence-note {
+  background: var(--gray-50); border: 1px solid var(--gray-200);
+  border-left: 3px solid var(--blue); border-radius: 4px;
+  padding: 14px 16px; font-size: 12px; color: var(--gray-500); line-height: 1.65;
+}
+.independence-note strong { font-weight: 700; color: var(--gray-900); }
+
+.method-factors { display: flex; border: 1px solid var(--gray-200); border-radius: 8px; overflow: hidden; }
+.mf-block { flex: 1; padding: 20px 16px; border-right: 1px solid var(--gray-200); background: var(--white); transition: background .12s; }
+.mf-block:last-child { border-right: none; }
+.mf-block:hover { background: var(--gray-50); }
+.mf-weight { font-size: 24px; font-weight: 900; color: var(--blue); margin-bottom: 6px; letter-spacing: -.5px; }
+.mf-name { font-size: 10px; font-weight: 800; color: var(--gray-900); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .05em; }
+.mf-desc { font-size: 11px; color: var(--gray-400); line-height: 1.5; }
+
+/* ─── PROFILE SECTION ────────────────────────── */
+.profile-section { padding: 52px 24px; background: var(--gray-50); border-top: 1px solid var(--gray-200); }
+.profile-inner { max-width: 1160px; margin: 0 auto; }
+.breadcrumb { font-size: 12px; color: var(--gray-400); margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+.breadcrumb a { color: var(--blue); text-decoration: none; font-weight: 600; }
+.breadcrumb a:hover { text-decoration: underline; }
+
+.profile-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: 8px; overflow: hidden; }
+
+/* blue top strip on profile card */
+.profile-top {
+  background: var(--blue); padding: 20px 24px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+}
+.profile-left { display: flex; gap: 14px; align-items: flex-start; }
+.profile-logo {
+  width: 46px; height: 46px; border-radius: 8px; flex-shrink: 0;
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Inter', sans-serif; font-size: 13px; color: var(--white); font-weight: 700;
+}
+.profile-firm-name { font-size: 20px; font-weight: 900; color: var(--white); margin-bottom: 5px; letter-spacing: -.4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.profile-firm-meta { font-size: 12px; color: rgba(255,255,255,.6); display: flex; gap: 14px; flex-wrap: wrap; }
+.profile-score-box {
+  flex-shrink: 0; text-align: center;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+  border-radius: 8px; padding: 12px 18px;
+}
+.psb-num { font-size: 30px; font-weight: 900; color: var(--white); line-height: 1; letter-spacing: -1px; }
+.psb-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,.55); margin-top: 3px; }
+.psb-rank { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 4px; }
+
+.profile-tabs { display: flex; border-bottom: 1px solid var(--gray-200); overflow-x: auto; scrollbar-width: none; }
+.profile-tabs::-webkit-scrollbar { display: none; }
+.ptab { padding: 11px 18px; font-size: 12px; font-weight: 700; color: var(--gray-400); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none; font-family: 'Inter', sans-serif; transition: all .12s; text-transform: uppercase; letter-spacing: .05em; }
+.ptab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.ptab:hover { color: var(--gray-900); }
+
+.profile-metrics { display: flex; border-bottom: 1px solid var(--gray-200); }
+.pm { flex: 1; padding: 18px 20px; border-right: 1px solid var(--gray-200); }
+.pm:last-child { border-right: none; }
+.pm-label { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gray-400); margin-bottom: 7px; }
+.pm-val { font-size: 22px; font-weight: 900; color: var(--gray-900); margin-bottom: 3px; line-height: 1; letter-spacing: -.3px; }
+.pm-val.pos { color: var(--green); }
+.pm-ctx { font-size: 11px; color: var(--gray-400); }
+.pm-foot { font-size: 10px; color: var(--gray-300); margin-top: 5px; font-family: 'Inter', sans-serif; }
+
+.profile-grid { display: flex; border-bottom: 1px solid var(--gray-200); }
+.pg-main { flex: 2; padding: 20px 22px; border-right: 1px solid var(--gray-200); }
+.pg-side { flex: 1; padding: 20px 22px; }
+.pg-title { font-size: 10px; font-weight: 800; color: var(--gray-900); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+.pg-para { font-size: 13px; color: var(--gray-500); line-height: 1.65; }
+.pg-para + .pg-para { margin-top: 10px; }
+.info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--gray-100); font-size: 12px; gap: 12px; }
+.info-row:last-child { border-bottom: none; }
+.info-k { color: var(--gray-400); white-space: nowrap; }
+.info-v { font-weight: 700; color: var(--gray-900); text-align: right; }
+
+.profile-footer { padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; background: var(--gray-50); gap: 16px; flex-wrap: wrap; }
+.pf-disclaimer { font-size: 10px; color: var(--gray-400); line-height: 1.55; font-family: 'Inter', sans-serif; flex: 1; }
+.pf-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.btn-ghost { border: 1px solid var(--gray-200); border-radius: 4px; padding: 7px 13px; font-size: 12px; font-weight: 700; color: var(--gray-500); background: var(--white); cursor: pointer; font-family: 'Inter', sans-serif; transition: all .12s; }
+.btn-ghost:hover { border-color: var(--gray-900); color: var(--gray-900); }
+
+/* ─── BROKER SECTION ─────────────────────────── */
+.broker-section { padding: 52px 24px; background: var(--white); border-top: 1px solid var(--gray-200); }
+.broker-inner { max-width: 1160px; margin: 0 auto; }
+.broker-intro { font-size: 13px; color: var(--gray-500); line-height: 1.7; max-width: 600px; margin: 10px 0 20px; }
+
+.broker-search {
+  display: flex; margin-bottom: 18px;
+  border: 1px solid var(--gray-200); border-radius: 6px;
+  overflow: hidden; background: var(--gray-50); max-width: 340px;
+}
+.broker-search input { flex: 1; border: none; background: transparent; padding: 9px 12px; font-size: 13px; font-family: 'Inter', sans-serif; color: var(--gray-900); outline: none; }
+.broker-search input::placeholder { color: var(--gray-400); }
+.broker-search button { background: var(--blue); border: none; padding: 9px 14px; color: var(--white); font-size: 12px; font-weight: 800; font-family: 'Inter', sans-serif; cursor: pointer; }
+
+/* Broker table — flex based */
+.broker-table { border-radius: 8px; overflow: hidden; }
+.broker-header {
+  display: flex; background: var(--blue);
+  padding: 12px 16px; border-radius: 8px 8px 0 0;
+}
+.bh { font-size: 10px; font-weight: 800; color: var(--white); text-transform: uppercase; letter-spacing: 1px; }
+.bh.dim { color: rgba(255,255,255,.45); }
+.bc-name   { flex: 1; }
+.bc-reg    { width: 140px; flex-shrink: 0; }
+.bc-sipc   { width: 110px; flex-shrink: 0; }
+.bc-api    { width: 90px; flex-shrink: 0; }
+.bc-status { width: 90px; flex-shrink: 0; text-align: right; }
+
+.broker-row {
+  display: flex; align-items: center;
+  padding: 13px 16px;
+  border: 1px solid var(--gray-200); border-top: none;
+  background: var(--white); transition: background .1s; cursor: pointer;
+}
+.broker-row:last-of-type { border-radius: 0 0 8px 8px; }
+.broker-row:hover { background: var(--gray-50); }
+.br-name { font-size: 13px; font-weight: 700; color: var(--gray-900); margin-bottom: 2px; }
+.br-type { font-size: 11px; color: var(--gray-400); }
+.br-cell { font-size: 12px; color: var(--gray-500); }
+.br-cell.mono { font-family: 'Inter', sans-serif; font-size: 11px; }
+.bsp { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 3px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; }
+.bsp-ok   { background: #ECFDF5; color: var(--green); border: 1px solid #A7F3D0; }
+.bsp-warn { background: #FFFBEB; color: var(--gold); border: 1px solid #FDE68A; }
+.bsp-unv  { background: var(--gray-100); color: var(--gray-400); border: 1px solid var(--gray-200); }
+
+/* ─── FOOTER — light ─────────────────────────── */
+footer {
+  background: var(--gray-100);
+  border-top: 1px solid var(--gray-200);
+  padding: 40px 24px 28px;
+}
+.footer-inner {
+  max-width: 1160px; margin: 0 auto;
+  display: flex; gap: 40px; margin-bottom: 28px; flex-wrap: wrap;
+}
+.footer-brand { flex: 2; min-width: 200px; }
+.footer-col   { flex: 1; min-width: 120px; }
+.footer-logo { font-size: 16px; font-weight: 900; color: var(--gray-900); margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
+.footer-logo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+.footer-about { font-size: 12px; color: var(--gray-400); line-height: 1.65; max-width: 240px; }
+.footer-col-title { font-family: 'Inter', sans-serif; font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gray-400); margin-bottom: 12px; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.footer-links a { font-size: 12px; color: var(--gray-500); text-decoration: none; transition: color .12s; }
+.footer-links a:hover { color: var(--gray-900); }
+.footer-bottom {
+  max-width: 1160px; margin: 0 auto;
+  padding-top: 18px; border-top: 1px solid var(--gray-200);
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.footer-disclaimer { font-family: 'Inter', sans-serif; font-size: 10px; color: var(--gray-400); line-height: 1.65; max-width: 680px; }
+.footer-copy { font-family: 'Inter', sans-serif; font-size: 10px; color: var(--gray-400); white-space: nowrap; }
+
+/* ─── RESPONSIVE ─────────────────────────────── */
+
+/* Tablet: hide dd + sharpe */
+@media (max-width: 900px) {
+  .hero-right { width: 360px; }
+  .col-dd, .col-sh { display: none !important; }
+  .rank-header .col-ret, .firm-row .col-ret { width: 80px; }
+  .rank-header .col-score, .firm-row .col-score { width: 80px; }
+  .method-head { flex-direction: column; }
+  .method-right { width: 100%; }
+  .method-factors { flex-wrap: wrap; }
+  .mf-block { flex: 1 1 calc(33% - 1px); border-bottom: 1px solid var(--gray-200); }
+  .profile-metrics { flex-wrap: wrap; }
+  .pm { flex: 1 1 50%; }
+  .pm:nth-child(2) { border-right: none; }
+  .pm:nth-child(3) { border-top: 1px solid var(--gray-200); }
+  .pm:nth-child(4) { border-top: 1px solid var(--gray-200); border-right: none; }
+  .profile-grid { flex-direction: column; }
+  .pg-main { border-right: none; border-bottom: 1px solid var(--gray-200); }
+  .bc-sipc, .bc-api { display: none; }
+  .broker-header .bc-sipc, .broker-header .bc-api { display: none; }
+  .side-col { width: 220px; }
+}
+
+/* Mobile: show only rank + firm + score */
+@media (max-width: 680px) {
+  .top-bar { display: none; }
+  nav { padding: 0 16px; }
+  .nav-search, .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+  .toolbar { top: 56px; }
+
+  /* hide all metric columns, keep only score */
+  .col-ret, .col-dd, .col-sh { display: none !important; }
+  .rank-header .col-st, .firm-row .col-st { display: none; }
+  .rank-header .col-rank, .firm-row .col-rank { width: 28px; }
+  .rank-header .col-score, .firm-row .col-score { width: 72px; }
+
+  .page-body { flex-direction: column; padding: 16px; }
+  .side-col { width: 100%; }
+
+  .hero { padding: 0 16px; }
+  .hero-inner { flex-direction: column; min-height: unset; }
+  .hero-left { padding: 36px 0 24px; }
+  .hero h1 { font-size: 26px; }
+  .hero-sub { font-size: 13px; max-width: 100%; }
+  .hero-right { width: 100%; border-left: none; border-top: 1px solid var(--gray-200); }
+  .hero-widget-body { min-height: 400px; }
+
+  .stat-strip-inner { flex-direction: column; }
+  .ss-item { border-right: none; border-bottom: 1px solid rgba(255,255,255,.2); padding: 12px 0; }
+  .ss-item:last-child { border-bottom: none; }
+  .ss-num { font-size: 32px; }
+
+  .compare-header { padding: 12px 14px; }
+  .ch-col1 { width: 80px; font-size: 11px; }
+  .ch-col2 { width: 90px; font-size: 11px; }
+  .compare-row { padding: 11px 14px; }
+  .compare-section { padding: 8px 14px; }
+  .cr-col1 { width: 80px; font-size: 13px; }
+  .cr-col2 { width: 90px; font-size: 13px; }
+  .cr-label { font-size: 12px; }
+
+  .method-section, .profile-section, .broker-section, footer { padding: 36px 16px; }
+  .sec-divider-inner { padding: 9px 16px; }
+  .method-factors { flex-direction: column; }
+  .mf-block { border-right: none; border-bottom: 1px solid var(--gray-200); }
+  .profile-metrics { flex-direction: column; }
+  .pm { border-right: none !important; border-top: 1px solid var(--gray-200) !important; }
+  .pm:first-child { border-top: none !important; }
+  .profile-top { flex-direction: column; }
+  .profile-firm-meta { flex-direction: column; gap: 4px; }
+  .broker-header .bc-reg, .bc-reg { display: none; }
+  .bc-status { width: 80px; }
+  .profile-footer { flex-direction: column; align-items: flex-start; }
+  .footer-inner { flex-direction: column; gap: 28px; }
+}
+
+@media (max-width: 400px) {
+  .hero h1 { font-size: 22px; }
+  .ch-col2, .cr-col2 { display: none; }
+  .compare-header { display: none; }
+  /* redraw header without trad col */
+  .compare-table::before {
+    content: 'Algo Firms vs Traditional Funds';
+    display: block; background: var(--blue);
+    padding: 14px 14px; font-size: 12px; font-weight: 900;
+    color: var(--white); text-transform: uppercase; letter-spacing: .5px;
+    border-radius: 8px 8px 0 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-ticker-tape.js"></script>
+<div style="overflow:hidden;position:relative;height:36px;">
+  <div style="zoom:0.5;margin-right:-60px;">
+    <tv-ticker-tape symbols="FOREXCOM:SPXUSD,FOREXCOM:NSXUSD,FOREXCOM:DJI,FX:EURUSD,BITSTAMP:BTCUSD,CMCMARKETS:GOLD,TVC:SILVER"></tv-ticker-tape>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo"><span class="nav-logo-dot"></span>Best Algo Reviews</a>
+    <ul class="nav-links">
+      <li><a href="#" class="active">Top Rank</a></li>
+      <li><a href="#">Broker Safety</a></li>
+      <li><a href="#">About Us</a></li>
+    </ul>
+    <div class="nav-search" style="margin:0 auto;">
+      <input type="text" placeholder="Search firms...">
+      <button class="nav-search-btn">⌕</button>
+    </div>
+    <a href="#" class="nav-contact-btn">Contact Us</a>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#">Top Rank</a>
+  <a href="#">Broker Safety</a>
+  <a href="#">About Us</a>
+  <a href="#">Contact Us</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+
+    <!-- Left: text -->
+    <div class="hero-left">
+      <div class="hero-trust">
+        <span class="hero-stars">★★★★★</span>
+        <span>Independently Tracked and Verified</span>
+      </div>
+      <h1>Best Algorithmic<br>Trading Firms <span class="muted-word">· 2026</span></h1>
+      <p class="hero-sub">Objective, data-driven rankings across verified algorithmic trading firms. No paid placement. Every rank earned through a published scoring methodology applied uniformly to all firms.</p>
+      <div class="hero-badges">
+        <div class="hero-badge"><span class="badge-dot"></span>Independently Tracked and Verified</div>
+        <div class="hero-badge"><span class="badge-dot"></span>Updated Weekly</div>
+        <div class="hero-badge"><span class="badge-dot"></span>No Paid Placement</div>
+      </div>
+
+      <!-- TradingView Timeline Widget -->
+      <!-- TradingView Timeline Widget -->
+      <div style="margin-top:18px;width:100%;height:220px;overflow:hidden;border-radius:6px;border:1px solid var(--gray-200);">
+        <div style="zoom:0.75;height:294px;overflow:hidden;">
+          <div class="tradingview-widget-container">
+            <div class="tradingview-widget-container__widget"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
+            {
+              "displayMode": "regular",
+              "feedMode": "all_symbols",
+              "colorTheme": "light",
+              "isTransparent": false,
+              "locale": "en",
+              "width": "100%",
+              "height": 294
+            }
+            </script>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: TradingView Market Overview widget -->
+    <div class="hero-right">
+      <div class="hero-widget-label">
+        <span>Best Algo Reviews</span>
+      </div>
+      <div class="hero-widget-body">
+        <img src="assets/644887a7-8d99-4a1e-93e0-592228028a1f.png" alt="Best Algo Reviews" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="toolbar-tabs">
+      <button class="toolbar-tab active">All Firms</button>
+      <button class="toolbar-tab">Indices</button>
+      <button class="toolbar-tab">Commodities</button>
+      <button class="toolbar-tab">Forex</button>
+      <button class="toolbar-tab">Multi-Strategy</button>
+    </div>
+    <div class="toolbar-sep"></div>
+    <div class="toolbar-tabs">
+      <button class="toolbar-tab">US-Based</button>
+      <button class="toolbar-tab">International</button>
+    </div>
+    <div class="toolbar-right">
+      <span class="toolbar-count">10 results</span>
+      <select class="toolbar-select">
+        <option>Sort: Score</option>
+        <option>Sort: 12-Mo Return</option>
+        <option>Sort: Sharpe</option>
+        <option>Sort: Drawdown</option>
+        <option>Sort: Name A–Z</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE BODY -->
+<div class="page-body">
+
+  <!-- MAIN -->
+  <div class="main-col">
+
+    <div class="table-eyebrow">
+      <span>Ranked Firms · May 2026</span>
+      <span>Scores update weekly · All data independently sourced</span>
+    </div>
+
+    <div class="rank-table">
+      <!-- Blue header -->
+      <div class="rank-header">
+        <div class="col-rank rh">#</div>
+        <div class="col-firm rh">Firm</div>
+        <div class="col-ret rh" style="text-align:right">12-Mo</div>
+        <div class="col-dd rh" style="text-align:right">Max DD</div>
+        <div class="col-sh rh" style="text-align:right">Sharpe</div>
+        <div class="col-score rh" style="text-align:right">Score</div>
+        <div class="col-st rh dim" style="text-align:right">Status</div>
+      </div>
+
+      <!-- Row 1 -->
+      <a href="#profile" class="firm-row">
+        <div class="col-rank"><span class="rank-num r1">1</span></div>
+        <div class="col-firm"><div class="firm-identity"><div class="firm-avatar">VL</div><div class="firm-name-wrap"><div class="firm-name">Vaultline <span class="badge badge-v">✓ Verified</span></div><div class="firm-meta">Multi-Strategy · Eugene, OR</div></div></div></div>
+        <div class="col-ret"><span class="metric-val pos">+34.8%</span><span class="metric-sub">annualized</span></div>
+        <div class="col-dd"><span class="metric-val">−8.2%</span><span class="metric-sub">max</span></div>
+        <div class="col-sh"><span class="metric-val">2.41</span><span class="metric-sub">3yr avg</span></div>
+        <div class="col-score"><span class="score-num top">98.4</span><div class="score-bar"><div class="score-fill" style="width:98.4%"></div></div></div>
+        <div class="col-st"><div class="status-wrap"><span class="status-dot sd-on"></span><span class="status-txt">Active</span></div></div>
+      </a>
+
+      <!-- Row 2 -->
+      <a href="#" class="firm-row">
+        <div class="col-rank"><span class="rank-num r2">2</span></div>
+        <div class="col-firm"><div class="firm-identity"><div class="firm-avatar">NP</div><div class="firm-name-wrap"><div class="firm-name">Nurp <span class="badge badge-v">✓ Verified</span></div><div class="firm-meta">Multi-Strategy · Las Vegas, NV</div></div></div></div>
+        <div class="col-ret"><span class="metric-val pos">+31.4%</span><span class="metric-sub">annualized</span></div>
+        <div class="col-dd"><span class="metric-val">−9.2%</span><span class="metric-sub">max</span></div>
+        <div class="col-sh"><span class="metric-val">2.28</span><span class="metric-sub">3yr avg</span></div>
+        <div class="col-score"><span class="score-num">96.1</span><div class="score-bar"><div class="score-fill" style="width:96.1%"></div></div></div>
+        <div class="col-st"><div class="status-wrap"><span class="status-dot sd-on"></span><span class="status-txt">Active</span></div></div>
+      </a>
+
+      <!-- Row 3 -->
+      <a href="#" class="firm-row">
+        <div class="col-rank"><span class="rank-num r3">3</span></div>
+        <div class="col-firm"><div class="firm-identity"><div class="firm-avatar">GM</div><div class="firm-name-wrap"><div class="firm-name">Gemeos <span class="badge badge-v">✓ Verified</span></div><div class="firm-meta">Stat Arb · Miami, FL</div></div></div></div>
+        <div class="col-ret"><span class="metric-val pos">+26.8%</span><span class="metric-sub">annualized</span></div>
+        <div class="col-dd"><span class="metric-val">−11.7%</span><span class="metric-sub">max</span></div>
+        <div class="col-sh"><span class="metric-val">2.01</span><span class="metric-sub">3yr avg</span></div>
+        <div class="col-score"><span class="score-num">90.4</span><div class="score-bar"><div class="score-fill" style="width:90.4%"></div></div></div>
+        <div class="col-st"><div class="status-wrap"><span class="status-dot sd-on"></span><span class="status-txt">Active</span></div></div>
+      </a>
+
+      <!-- Row 4 -->
+      <a href="#" class="firm-row">
+        <div class="col-rank"><span class="rank-num">4</span></div>
+        <div class="col-firm"><div class="firm-identity"><div class="firm-avatar">VA</div><div class="firm-name-wrap"><div class="firm-name">Vector Algos</div><div class="firm-meta">Indices · Austin, TX</div></div></div></div>
+        <div class="col-ret"><span class="metric-val pos">+22.3%</span><span class="metric-sub">annualized</span></div>
+        <div class="col-dd"><span class="metric-val">−13.5%</span><span class="metric-sub">max</span></div>
+        <div class="col-sh"><span class="metric-val">1.79</span><span class="metric-sub">3yr avg</span></div>
+        <div class="col-score"><span class="score-num">85.7</span><div class="score-bar"><div class="score-fill dim" style="width:85.7%"></div></div></div>
+        <div class="col-st"><div class="status-wrap"><span class="status-dot sd-on"></span><span class="status-txt">Active</span></div></div>
+      </a>
+
+      <!-- Row 5 -->
+      <a href="#" class="firm-row">
+        <div class="col-rank"><span class="rank-num">5</span></div>
+        <div class="col-firm"><div class="firm-identity"><div class="firm-avatar">KV</div><div class="firm-name-wrap"><div class="firm-name">Korvato</div><div class="firm-meta">Forex · Chicago, IL</div></div></div></div>
+        <div class="col-ret"><span class="metric-val pos">+18.9%</span><span class="metric-sub">annualized</span></div>
+        <div class="col-dd"><span class="metric-val">−15.4%</span><span class="metric-sub">max</span></div>
+        <div class="col-sh"><span class="metric-val">1.56</span><span class="metric-sub">3yr avg</span></div>
+        <div class="col-score"><span class="score-num">80.2</span><div class="score-bar"><div class="score-fill dim" style="width:80.2%"></div></div></div>
+        <div class="col-st"><div class="status-wrap"><span class="status-dot sd-on"></span><span class="status-txt">Active</span></div></div>
+      </a>
+
+      <!-- Row 6 -->
+      <a href="#" class="firm-row">
+        <div class="col-rank"><span class="rank-num">6</span></div>
+        <div class="col-firm"><div class="firm-identity"><div class="firm-avatar">EP</div><div class="firm-name-wrap"><div class="firm-name">Eminence Pro <span class="badge badge-n">New</span></div><div class="firm-meta">Multi-Strategy · New York, NY</div></div></div></div>
+        <div class="col-ret"><span class="metric-val pos">+15.6%</span><span class="metric-sub">annualized</span></div>
+        <div class="col-dd"><span class="metric-val neg">−18.2%</span><span class="metric-sub">max</span></div>
+        <div class="col-sh"><span class="metric-val">1.34</span><span class="metric-sub">3yr avg</span></div>
+        <div class="col-score"><span class="score-num">75.8</span><div class="score-bar"><div class="score-fill dim" style="width:75.8%"></div></div></div>
+        <div class="col-st"><div class="status-wrap"><span class="status-dot sd-on"></span><span class="status-txt">Active</span></div></div>
+      </a>
+
+      <!-- Row 7 -->
+      <a href="#" class="firm-row">
+        <div class="col-rank"><span class="rank-num">7</span></div>
+        <div class="col-firm"><div class="firm-identity"><div class="firm-avatar">VT</div><div class="firm-name-wrap"><div class="firm-name">Velantra</div><div class="firm-meta">Commodities · Dallas, TX</div></div></div></div>
+        <div class="col-ret"><span class="metric-val pos">+13.1%</span><span class="metric-sub">annualized</span></div>
+        <div class="col-dd"><span class="metric-val">−20.1%</span><span class="metric-sub">max</span></div>
+        <div class="col-sh"><span class="metric-val">1.17</span><span class="metric-sub">3yr avg</span></div>
+        <div class="col-score"><span class="score-num">70.5</span><div class="score-bar"><div class="score-fill dim" style="width:70.5%"></div></div></div>
+        <div class="col-st"><div class="status-wrap"><span class="status-dot sd-on"></span><span class="status-txt">Active</span></div></div>
+      </a>
+
+      <!-- Row 8 -->
+      <a href="#" class="firm-row">
+        <div class="col-rank"><span class="rank-num">8</span></div>
+        <div class="col-firm"><div class="firm-identity"><div class="firm-avatar">NS</div><div class="firm-name-wrap"><div class="firm-name">Nirvana Systems</div><div class="firm-meta">Indices · Scottsdale, AZ</div></div></div></div>
+        <div class="col-ret"><span class="metric-val pos">+10.8%</span><span class="metric-sub">annualized</span></div>
+        <div class="col-dd"><span class="metric-val neg">−22.7%</span><span class="metric-sub">max</span></div>
+        <div class="col-sh"><span class="metric-val">0.98</span><span class="metric-sub">3yr avg</span></div>
+        <div class="col-score"><span class="score-num">64.3</span><div class="score-bar"><div class="score-fill dim" style="width:64.3%"></div></div></div>
+        <div class="col-st"><div class="status-wrap"><span class="status-dot sd-rev"></span><span class="status-txt">Review</span></div></div>
+      </a>
+
+      <!-- Row 9 -->
+      <a href="#" class="firm-row">
+        <div class="col-rank"><span class="rank-num">9</span></div>
+        <div class="col-firm"><div class="firm-identity"><div class="firm-avatar">RA</div><div class="firm-name-wrap"><div class="firm-name">Ridgeline AI</div><div class="firm-meta">AI-Driven · San Francisco, CA</div></div></div></div>
+        <div class="col-ret"><span class="metric-val pos">+8.4%</span><span class="metric-sub">annualized</span></div>
+        <div class="col-dd"><span class="metric-val neg">−25.3%</span><span class="metric-sub">max</span></div>
+        <div class="col-sh"><span class="metric-val">0.81</span><span class="metric-sub">3yr avg</span></div>
+        <div class="col-score"><span class="score-num">57.9</span><div class="score-bar"><div class="score-fill dim" style="width:57.9%"></div></div></div>
+        <div class="col-st"><div class="status-wrap"><span class="status-dot sd-rev"></span><span class="status-txt">Review</span></div></div>
+      </a>
+
+      <!-- Row 10 -->
+      <a href="#" class="firm-row">
+        <div class="col-rank"><span class="rank-num">10</span></div>
+        <div class="col-firm"><div class="firm-identity"><div class="firm-avatar">DV</div><div class="firm-name-wrap"><div class="firm-name">Devvy <span class="badge badge-n">New</span></div><div class="firm-meta">Forex · Remote</div></div></div></div>
+        <div class="col-ret"><span class="metric-val pos">+6.2%</span><span class="metric-sub">annualized</span></div>
+        <div class="col-dd"><span class="metric-val neg">−28.6%</span><span class="metric-sub">max</span></div>
+        <div class="col-sh"><span class="metric-val">0.67</span><span class="metric-sub">3yr avg</span></div>
+        <div class="col-score"><span class="score-num">51.4</span><div class="score-bar"><div class="score-fill dim" style="width:51.4%"></div></div></div>
+        <div class="col-st"><div class="status-wrap"><span class="status-dot sd-rev"></span><span class="status-txt">Review</span></div></div>
+      </a>
+    </div>
+
+    <div class="show-more">More firms coming soon →</div>
+
+    <!-- COMPARISON TABLE -->
+    <div class="compare-wrap">
+      <div class="compare-eyebrow">Algo Firms vs. Traditional Funds · Directory Benchmark</div>
+      <div class="compare-table">
+        <div class="compare-header">
+          <div class="ch-label">Factor</div>
+          <div class="ch-col1">Algo Firms</div>
+          <div class="ch-col2">Traditional Funds</div>
+        </div>
+
+        <div class="compare-section">⚡ Performance</div>
+        <div class="compare-row"><div class="cr-label">Avg. 12-Mo Return (top 10)</div><div class="cr-col1">+24.7%</div><div class="cr-col2">+8–12%</div></div>
+        <div class="compare-row"><div class="cr-label">Avg. Max Drawdown</div><div class="cr-col1">−12.4%</div><div class="cr-col2">−20–35%</div></div>
+        <div class="compare-row"><div class="cr-label">Avg. Sharpe Ratio</div><div class="cr-col1">1.88</div><div class="cr-col2">0.6–1.1</div></div>
+
+        <div class="compare-section">🔒 Structure</div>
+        <div class="compare-row"><div class="cr-label">Funds stay in client's own account</div><div class="cr-col1"><span class="ck-yes">✓</span></div><div class="cr-col2"><span class="ck-no">✗</span></div></div>
+        <div class="compare-row"><div class="cr-label">No lockup period</div><div class="cr-col1"><span class="ck-yes">✓</span></div><div class="cr-col2"><span class="ck-no">✗</span></div></div>
+        <div class="compare-row"><div class="cr-label">Runs 24/5 without discretion</div><div class="cr-col1"><span class="ck-yes">✓</span></div><div class="cr-col2"><span class="ck-no">✗</span></div></div>
+        <div class="compare-row"><div class="cr-label">Verifiable brokerage statements</div><div class="cr-col1"><span class="ck-yes">✓</span></div><div class="cr-col2"><span class="ck-no">✗</span></div></div>
+      </div>
+    </div>
+
+    <!-- STAT STRIP -->
+    <div class="stat-strip">
+      <div class="stat-strip-inner">
+        <div class="ss-item"><div class="ss-num">148+</div><div class="ss-label">Firms Indexed</div></div>
+        <div class="ss-item"><div class="ss-num">0</div><div class="ss-label">Paid Placements</div></div>
+        <div class="ss-item"><div class="ss-num">36mo</div><div class="ss-label">Data Window</div></div>
+      </div>
+    </div>
+
+  </div><!-- /main-col -->
+
+  <!-- SIDEBAR -->
+  <div class="side-col">
+
+    <div class="sb-card">
+      <div class="sb-header"><span class="sb-title">Scoring Methodology</span><a href="#methodology" class="sb-link">Details →</a></div>
+      <div class="sb-body">
+        <div class="mfm"><div class="mfm-pct">30%</div><div><div class="mfm-name">Verified Returns</div><div class="mfm-desc">Audited or brokerage-verified 12, 24, 36-month performance</div></div></div>
+        <div class="mfm"><div class="mfm-pct">25%</div><div><div class="mfm-name">Risk Profile</div><div class="mfm-desc">Drawdown, Sharpe, Sortino, and volatility</div></div></div>
+        <div class="mfm"><div class="mfm-pct">20%</div><div><div class="mfm-name">Compliance</div><div class="mfm-desc">Regulatory registration and legal structure</div></div></div>
+        <div class="mfm"><div class="mfm-pct">15%</div><div><div class="mfm-name">Transparency</div><div class="mfm-desc">Reporting quality and fund structure</div></div></div>
+        <div class="mfm"><div class="mfm-pct">10%</div><div><div class="mfm-name">Track Record</div><div class="mfm-desc">Operational history and continuity</div></div></div>
+      </div>
+    </div>
+
+    <div class="sb-card">
+      <div class="sb-header"><span class="sb-title">Recent Updates</span><a href="#" class="sb-link">All →</a></div>
+      <div class="sb-body">
+        <div class="upd-item"><div class="upd-dot upd-up"></div><div><div class="upd-text">Vaultline — compliance re-verified, score 98.4</div><div class="upd-time">2h ago</div></div></div>
+        <div class="upd-item"><div class="upd-dot upd-warn"></div><div><div class="upd-text">Nexum Capital — flagged, disclosure gap</div><div class="upd-time">1d ago</div></div></div>
+        <div class="upd-item"><div class="upd-dot upd-up"></div><div><div class="upd-text">Apex Quant — Q1 2026 data ingested</div><div class="upd-time">2d ago</div></div></div>
+        <div class="upd-item"><div class="upd-dot upd-rm"></div><div><div class="upd-text">Alder Fund removed — failed compliance</div><div class="upd-time">5d ago</div></div></div>
+        <div class="upd-item"><div class="upd-dot upd-add"></div><div><div class="upd-text">Stratum Systems added — score 79.3</div><div class="upd-time">1wk ago</div></div></div>
+      </div>
+    </div>
+
+    <div class="sb-card">
+      <div class="sb-header"><span class="sb-title">About AlgoIndex</span></div>
+      <div class="sb-body">
+        <p class="about-p">Independent, non-commercial research directory. We receive no fees from firms for listing, placement, or promotion.</p>
+        <p class="about-p">Data sourced from public disclosures, regulatory filings, and verified submissions.</p>
+        <div class="about-links">
+          <a href="#" class="about-link">→ Submission guidelines</a>
+          <a href="#" class="about-link">→ Dispute a listing</a>
+          <a href="#" class="about-link">→ Data sources</a>
+          <a href="#" class="about-link">→ Editorial policy</a>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /side-col -->
+</div><!-- /page-body -->
+
+<!-- METHODOLOGY -->
+<div class="sec-divider" id="methodology">
+  <div class="sec-divider-inner"><span class="sec-divider-label">Scoring Methodology</span><div class="sec-divider-line"></div></div>
+</div>
+<section class="method-section">
+  <div class="method-inner">
+    <div class="method-head">
+      <div class="method-left">
+        <div class="eyebrow">How Rankings Are Calculated</div>
+        <div class="sec-title">5-Factor Scoring Framework</div>
+        <p class="sec-body">AlgoIndex scores are generated using a weighted, rules-based methodology applied uniformly across all listed firms. No editorial discretion applied to individual scores. Same formula, every firm.</p>
+        <p class="sec-body">Scores recalculate weekly. Historical scores are archived and publicly accessible.</p>
+      </div>
+      <div class="method-right">
+        <div class="independence-note">
+          <strong>Independence Notice:</strong> AlgoIndex does not accept advertising, sponsorship, or listing fees from any firm. A firm ranked #1 has not paid for that position. Believe a ranking is wrong? Use the dispute process.
+        </div>
+      </div>
+    </div>
+    <div class="method-factors">
+      <div class="mf-block"><div class="mf-weight">30%</div><div class="mf-name">Verified Returns</div><div class="mf-desc">Audited or brokerage-verified performance over 12, 24, and 36-month windows.</div></div>
+      <div class="mf-block"><div class="mf-weight">25%</div><div class="mf-name">Risk Management</div><div class="mf-desc">Max drawdown, Sharpe, Sortino, and volatility. Risk-adjusted weighted above raw return.</div></div>
+      <div class="mf-block"><div class="mf-weight">20%</div><div class="mf-name">Compliance</div><div class="mf-desc">Regulatory registration, disclosures, legal structure, NFA/FINRA/SEC standing.</div></div>
+      <div class="mf-block"><div class="mf-weight">15%</div><div class="mf-name">Transparency</div><div class="mf-desc">Public reporting quality, fund structure clarity, independent verifiability.</div></div>
+      <div class="mf-block"><div class="mf-weight">10%</div><div class="mf-name">Track Record</div><div class="mf-desc">Years of continuous operation and absence of material incidents.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<div class="sec-divider" id="profile">
+  <div class="sec-divider-inner"><span class="sec-divider-label">Firm Profile · Example View</span><div class="sec-divider-line"></div></div>
+</div>
+<section class="profile-section">
+  <div class="profile-inner">
+    <div class="breadcrumb"><a href="#">Rankings</a> › <a href="#">Multi-Strategy</a> › Vaultline</div>
+    <div class="profile-card">
+      <div class="profile-top">
+        <div class="profile-left">
+          <div class="profile-logo">VL</div>
+          <div>
+            <div class="profile-firm-name">Vaultline <span class="badge badge-v">✓ Verified</span></div>
+            <div class="profile-firm-meta">
+              <span>📍 Eugene, OR</span>
+              <span>⚙ Multi-Strategy</span>
+              <span>🏛 NexVision Technologies Corp</span>
+              <span>📅 Est. 2022</span>
+            </div>
+          </div>
+        </div>
+        <div class="profile-score-box">
+          <div class="psb-num">98.4</div>
+          <div class="psb-label">AlgoIndex Score</div>
+          <div class="psb-rank">Ranked #1 of 148</div>
+        </div>
+      </div>
+      <div class="profile-tabs">
+        <button class="ptab active">Overview</button>
+        <button class="ptab">Performance</button>
+        <button class="ptab">Systems</button>
+        <button class="ptab">Compliance</button>
+        <button class="ptab">Score Breakdown</button>
+      </div>
+      <div class="profile-metrics">
+        <div class="pm"><div class="pm-label">12-Month Return</div><div class="pm-val pos">+34.8%</div><div class="pm-ctx">Annualized</div><div class="pm-foot">Verified brokerage statement</div></div>
+        <div class="pm"><div class="pm-label">Max Drawdown</div><div class="pm-val">−8.2%</div><div class="pm-ctx">36-month peak-to-trough</div><div class="pm-foot">Lowest in top-10 ranked firms</div></div>
+        <div class="pm"><div class="pm-label">Sharpe Ratio</div><div class="pm-val">2.41</div><div class="pm-ctx">3-year average</div><div class="pm-foot">Directory avg: 1.24</div></div>
+        <div class="pm"><div class="pm-label">Compliance Score</div><div class="pm-val">97/100</div><div class="pm-ctx">Last verified May 2026</div><div class="pm-foot">All 5 checks passed</div></div>
+      </div>
+      <div class="profile-grid">
+        <div class="pg-main">
+          <div class="pg-title">About This Firm</div>
+          <p class="pg-para">Vaultline operates a multi-strategy algorithmic trading system across three subsystems covering indices, commodities, and forex. Nine distinct algorithms with an AI-based risk management layer.</p>
+          <p class="pg-para">Client capital is held in individually-regulated brokerage accounts. The firm does not take custody of funds. Access via software subscription.</p>
+          <p class="pg-para" style="font-size:10px;color:var(--gray-300);margin-top:14px;font-family:'Inter',sans-serif;">Sourced from public disclosures and verified submissions. Last reviewed May 2026.</p>
+        </div>
+        <div class="pg-side">
+          <div class="pg-title">Firm Details</div>
+          <div class="info-row"><span class="info-k">Legal entity</span><span class="info-v">NexVision Technologies Corp</span></div>
+          <div class="info-row"><span class="info-k">Headquarters</span><span class="info-v">Eugene, OR</span></div>
+          <div class="info-row"><span class="info-k">Founded</span><span class="info-v">2022</span></div>
+          <div class="info-row"><span class="info-k">Algorithms</span><span class="info-v">9</span></div>
+          <div class="info-row"><span class="info-k">Asset classes</span><span class="info-v">Indices, Commodities, Forex</span></div>
+          <div class="info-row"><span class="info-k">Fund custody</span><span class="info-v">Client-held</span></div>
+        </div>
+      </div>
+      <div class="profile-footer">
+        <div class="pf-disclaimer">Past performance is not indicative of future results. AlgoIndex does not endorse any listed firm. Verify all information independently.</div>
+        <div class="pf-actions"><button class="btn-ghost">Dispute Data</button><button class="btn-ghost">Share Profile</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BROKER SAFETY -->
+<div class="sec-divider">
+  <div class="sec-divider-inner"><span class="sec-divider-label">Broker Safety Reference</span><div class="sec-divider-line"></div></div>
+</div>
+<section class="broker-section">
+  <div class="broker-inner">
+    <div class="eyebrow">Counterparty Due Diligence</div>
+    <div class="sec-title">Broker Safety Reference</div>
+    <p class="broker-intro">Algorithmic trading systems require a brokerage account to execute. This reference covers regulatory standing of commonly used brokers. AlgoIndex receives no fees from any broker listed. Verify directly with the relevant regulator before opening an account.</p>
+    <div class="broker-search">
+      <input type="text" placeholder="Search by name or regulator...">
+      <button>Search</button>
+    </div>
+    <div class="broker-table">
+      <div class="broker-header">
+        <div class="bc-name bh">Broker</div>
+        <div class="bc-reg bh">Regulators</div>
+        <div class="bc-sipc bh">SIPC</div>
+        <div class="bc-api bh">API</div>
+        <div class="bc-status bh dim" style="text-align:right">Standing</div>
+      </div>
+      <div class="broker-row"><div class="bc-name"><div class="br-name">Interactive Brokers</div><div class="br-type">Full-service · Publicly traded</div></div><div class="bc-reg br-cell mono">FINRA · SEC · CFTC</div><div class="bc-sipc br-cell">$500k/acct</div><div class="bc-api br-cell">TWS API</div><div class="bc-status" style="text-align:right"><span class="bsp bsp-ok">✓ Verified</span></div></div>
+      <div class="broker-row"><div class="bc-name"><div class="br-name">TD Ameritrade / Schwab</div><div class="br-type">Retail · Schwab 2020</div></div><div class="bc-reg br-cell mono">FINRA · SIPC</div><div class="bc-sipc br-cell">$500k/acct</div><div class="bc-api br-cell">thinkorswim</div><div class="bc-status" style="text-align:right"><span class="bsp bsp-ok">✓ Verified</span></div></div>
+      <div class="broker-row"><div class="bc-name"><div class="br-name">TradeStation</div><div class="br-type">Futures & Equities</div></div><div class="bc-reg br-cell mono">NFA · CFTC</div><div class="bc-sipc br-cell">$500k/acct</div><div class="bc-api br-cell">EasyLanguage</div><div class="bc-status" style="text-align:right"><span class="bsp bsp-warn">⚠ Review</span></div></div>
+      <div class="broker-row"><div class="bc-name"><div class="br-name">OANDA</div><div class="br-type">Forex specialist · Global</div></div><div class="bc-reg br-cell mono">NFA · FCA</div><div class="bc-sipc br-cell">No (Forex)</div><div class="bc-api br-cell">fxTrade API</div><div class="bc-status" style="text-align:right"><span class="bsp bsp-ok">✓ Verified</span></div></div>
+      <div class="broker-row"><div class="bc-name"><div class="br-name">Alpaca Markets</div><div class="br-type">API-first · Commission-free</div></div><div class="bc-reg br-cell mono">FINRA · SIPC</div><div class="bc-sipc br-cell">$500k/acct</div><div class="bc-api br-cell">REST API</div><div class="bc-status" style="text-align:right"><span class="bsp bsp-unv">Unverified</span></div></div>
+    </div>
+    <div class="show-more" style="border-radius:0 0 8px 8px;border:1px solid var(--gray-200);border-top:none">View all 34 brokers →</div>
+  </div>
+</section>
+
+<!-- FOOTER — light -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo"><span class="footer-logo-dot"></span>Best Algo Reviews</div>
+      <p class="footer-about">An independent, non-commercial research directory. No listing fees. No sponsored rankings. Data updated weekly from public and verified sources.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Directory</div>
+      <ul class="footer-links">
+        <li><a href="#">All Firms</a></li>
+        <li><a href="#">Top Ranked</a></li>
+        <li><a href="#">Recently Added</a></li>
+        <li><a href="#">Under Review</a></li>
+        <li><a href="#">Removed Firms</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Resources</div>
+      <ul class="footer-links">
+        <li><a href="#">Methodology</a></li>
+        <li><a href="#">Broker Safety</a></li>
+        <li><a href="#">Glossary</a></li>
+        <li><a href="#">Data Sources</a></li>
+        <li><a href="#">Research Archive</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">About</div>
+      <ul class="footer-links">
+        <li><a href="#">About AlgoIndex</a></li>
+        <li><a href="#">Editorial Policy</a></li>
+        <li><a href="#">Submit a Firm</a></li>
+        <li><a href="#">Dispute a Listing</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-disclaimer">AlgoIndex is an independent research directory and does not provide investment advice. Rankings are for informational purposes only. Past performance is not indicative of future results. Always verify firm details independently and consult a licensed financial advisor before making investment decisions.</div>
+    <div class="footer-copy">© 2026 AlgoIndex</div>
+  </div>
+</footer>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  }));
+  document.querySelectorAll('.toolbar-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.toolbar-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.ptab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
